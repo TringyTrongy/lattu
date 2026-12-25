@@ -16,7 +16,7 @@ export function step(t, dt, rub = 0.075) {
   if (tilt(t) > TOUCH) { t.down = true; t.roll = Math.min(9, Math.max(2.5, speed(t) * 0.08)); } return t;
 }
 /** A knock from the side, square to the axis. */
-export function poke(t, way, hard = 1.1e-3) { if (!t.down) { const p = [Math.cos(way), 0, Math.sin(way)]; t.L = add(t.L, by(add(p, by(t.u, -dot(p, t.u))), hard)); } return t; }
+export function poke(t, way, hard = 5e-4) { if (!t.down) { const p = [Math.cos(way), 0, Math.sin(way)]; t.L = add(t.L, by(add(p, by(t.u, -dot(p, t.u))), hard)); } return t; }
 /** Paint. Screens store colour on a curve, so it has to be straightened before light can be averaged. */
 export const PAINT = [['Yellow', '#f7ce26'], ['Blue', '#3f4ac4'], ['Red', '#d92b2b'], ['Green', '#12915a'], ['White', '#f7f3ea'], ['Black', '#1b1a1d']], RINGS = 3, SLICES = 12;
 export const light = (hex) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), hex = (rgb) => `#${rgb.map((v) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('')}`;
