@@ -1,5 +1,5 @@
 /** A heavy top turning on a point that stays put. Kilograms, metres, seconds. `u` is the way its axis leans and `L` is its angular momentum. */
-export const M = 0.06, H = 0.030, G = 9.81, SPIN = 2.1e-5, LEAN = 6.7e-5, TOUCH = 0.80, EYE = 1 / 25;
+export const M = 0.06, H = 0.030, G = 9.81, SPIN = 2.1e-5, LEAN = 6.7e-5, TOUCH = 0.83, EYE = 1 / 25;
 export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], by = (a, k) => a.map((v) => v * k), add = (a, b) => a.map((v, i) => v + b[i]), len = (a) => Math.hypot(...a);
 /** Slower than this and it cannot stand up straight. Radians a second. */
 export const ENOUGH = 2 * Math.sqrt(M * G * H * LEAN) / SPIN;
@@ -10,7 +10,7 @@ export function energy(t) { const s = dot(t.L, t.u), p = add(t.L, by(t.u, -s)); 
 function change({ u, L }, rub) { const du = by(cross(L, u), 1 / LEAN), s = dot(L, u); let dL = cross(by(u, H), [0, -M * G, 0]); if (rub) dL = add(add(dL, by(u, -s * rub)), by(add(L, by(u, -s)), -rub * 9)); return [du, dL]; }
 /** One step, by Runge and Kutta. `rub` is how much spin is lost a second, as a share. */
 export function step(t, dt, rub = 0.075) {
-  if (t.down) { t.roll *= Math.exp(-dt * 1.9); const c = Math.cos(t.roll * dt), s = Math.sin(t.roll * dt), [x, y, z] = t.u; t.u = [x * c - z * s, y, x * s + z * c]; t.angle -= t.roll * dt * 1.4; t.time += dt; return t; }
+  if (t.down) { t.roll *= Math.exp(-dt * 1.9); const c = Math.cos(t.roll * dt), s = Math.sin(t.roll * dt), [x, y, z] = t.u; t.u = [x * c - z * s, y, x * s + z * c]; t.angle += t.roll * dt * (1 / Math.cos(TOUCH) - 1); t.time += dt; return t; }
   const go = (k, h) => ({ u: add(t.u, by(k[0], h)), L: add(t.L, by(k[1], h)) }), a = change(t, rub), b = change(go(a, dt / 2), rub), c = change(go(b, dt / 2), rub), d = change(go(c, dt), rub), mix = (i) => a[i].map((v, j) => (v + 2 * b[i][j] + 2 * c[i][j] + d[i][j]) * dt / 6);
   const w = speed(t); t.u = add(t.u, mix(0)); t.u = by(t.u, 1 / len(t.u)); t.L = add(t.L, mix(1)); t.angle += w * dt; t.time += dt;
   if (tilt(t) > TOUCH) { t.down = true; t.roll = Math.min(9, Math.max(2.5, speed(t) * 0.08)); } return t;
